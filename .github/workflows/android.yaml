@@ -1,34 +1,39 @@
-name: Android CI (Génération APK)
+name: Android CI
 
 on:
   push:
-    branches: [ "main" ] # Déclenche l'action lors d'un push sur la branche main
+    branches: [ "main", "master" ] # Vérifiez le nom de votre branche principale
   pull_request:
-    branches: [ "main" ]
-  workflow_dispatch: # Permet de lancer la génération manuellement
+    branches: [ "main", "master" ]
 
 jobs:
   build:
     runs-on: ubuntu-latest
 
     steps:
-    - uses: actions/checkout@v4 # Récupère votre code source
+      # 1. Récupère le code du dépôt
+      - name: Checkout code
+        uses: actions/checkout@v4
 
-    - name: Set up JDK 17
-      uses: actions/setup-java@v4
-      with:
-        java-version: '17'
-        distribution: 'temurin'
-        cache: gradle
+      # 2. Installe le JDK (Java 17 est le standard actuel pour Android)
+      - name: set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+          cache: 'gradle'
 
-    - name: Grant execute permission for gradlew
-      run: chmod +x gradlew
+      # 3. Donne les permissions d'exécution au script Gradle
+      - name: Grant execute permission for gradlew
+        run: chmod +x gradlew
 
-    - name: Build with Gradle
-      run: ./gradlew assembleDebug # Commande qui génère l'APK
+      # 4. Compile le projet et génère l'APK de debug
+      - name: Build with Gradle
+        run: ./gradlew assembleDebug
 
-    - name: Upload APK
-      uses: actions/upload-artifact@v4
-      with:
-        name: mon-application-debug
-        path: app/build/outputs/apk/debug/app-debug.apk # Chemin standard de l'APK
+      # 5. Sauvegarde l'APK généré pour pouvoir le télécharger
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-debug
+          path: app/build/outputs/apk/debug/app-debug.apk
